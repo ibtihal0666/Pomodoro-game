@@ -44,55 +44,31 @@
 }
 
 :root {
-  --background: 210 60% 92%;
-  --foreground: 220 30% 20%;
-  --primary: 142 50% 40%;
+  --background: 210 55% 88%;
+  --foreground: 220 35% 15%;
+  --primary: 142 52% 36%;
   --primary-foreground: 0 0% 100%;
-  --card: 210 50% 97%;
-  --card-foreground: 220 30% 20%;
-  --card-border: 210 40% 85%;
-  --muted: 210 30% 88%;
-  --muted-foreground: 220 20% 45%;
-  --accent: 35 85% 60%;
+  --card: 45 50% 96%;
+  --card-foreground: 220 35% 15%;
+  --card-border: 210 35% 80%;
+  --muted: 210 28% 84%;
+  --muted-foreground: 220 18% 42%;
+  --accent: 35 88% 56%;
   --accent-foreground: 0 0% 100%;
-  --border: 210 40% 82%;
-  --input: 210 40% 82%;
-  --ring: 142 50% 40%;
-  --secondary: 35 70% 55%;
+  --border: 210 35% 76%;
+  --input: 210 35% 76%;
+  --ring: 142 52% 36%;
+  --secondary: 35 72% 52%;
   --secondary-foreground: 0 0% 100%;
-  --destructive: 0 70% 55%;
+  --destructive: 0 70% 52%;
   --destructive-foreground: 0 0% 100%;
-  --popover: 210 50% 97%;
-  --popover-foreground: 220 30% 20%;
-  --popover-border: 210 40% 85%;
-  
+  --popover: 45 50% 96%;
+  --popover-foreground: 220 35% 15%;
+  --popover-border: 210 35% 80%;
+
   --app-font-sans: 'Inter', sans-serif;
   --app-font-display: 'Press Start 2P', cursive;
-  --radius: 0.25rem;
-}
-
-.dark {
-  --background: 220 40% 15%;
-  --foreground: 210 60% 92%;
-  --primary: 142 50% 45%;
-  --primary-foreground: 0 0% 100%;
-  --card: 220 40% 20%;
-  --card-foreground: 210 60% 92%;
-  --card-border: 220 30% 30%;
-  --muted: 220 30% 25%;
-  --muted-foreground: 210 30% 75%;
-  --accent: 35 85% 55%;
-  --accent-foreground: 0 0% 100%;
-  --border: 220 30% 30%;
-  --input: 220 30% 30%;
-  --ring: 142 50% 45%;
-  --secondary: 35 70% 50%;
-  --secondary-foreground: 0 0% 100%;
-  --destructive: 0 60% 50%;
-  --destructive-foreground: 0 0% 100%;
-  --popover: 220 40% 20%;
-  --popover-foreground: 210 60% 92%;
-  --popover-border: 220 30% 30%;
+  --radius: 0rem;
 }
 
 @layer base {
@@ -110,32 +86,45 @@
   image-rendering: crisp-edges;
 }
 
-/* Animations */
-@keyframes walk {
-  0% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-2px) rotate(-2deg); }
-  50% { transform: translateY(0) rotate(0deg); }
-  75% { transform: translateY(-2px) rotate(2deg); }
-  100% { transform: translateY(0) rotate(0deg); }
+/* Pixel checkerboard pattern for ground accent */
+.pixel-ground {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0,0,0,0.04) 0px,
+      rgba(0,0,0,0.04) 8px,
+      transparent 8px,
+      transparent 16px
+    );
 }
 
+/* Walk bobbing animation */
+@keyframes walk {
+  0%   { transform: translateY(0px); }
+  25%  { transform: translateY(-3px) rotate(-1.5deg); }
+  50%  { transform: translateY(0px); }
+  75%  { transform: translateY(-3px) rotate(1.5deg); }
+  100% { transform: translateY(0px); }
+}
+
+/* Cloud drift */
 @keyframes cloud-drift {
-  0% { transform: translateX(100vw); }
-  100% { transform: translateX(-20vw); }
+  0%   { transform: translateX(110vw); }
+  100% { transform: translateX(-30vw); }
 }
 
 .animate-walk {
-  animation: walk 0.5s infinite linear;
+  animation: walk 0.45s infinite linear;
 }
 
 .animate-cloud {
-  animation: cloud-drift 40s linear infinite;
+  animation: cloud-drift 38s linear infinite;
 }
 
 .animate-cloud-slow {
-  animation: cloud-drift 60s linear infinite;
+  animation: cloud-drift 62s linear infinite;
 }
 
 .animate-cloud-fast {
-  animation: cloud-drift 25s linear infinite;
+  animation: cloud-drift 22s linear infinite;
 }
