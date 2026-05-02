@@ -4,42 +4,65 @@ import { TurtleScene } from '@/components/TurtleScene';
 import { TimerDisplay } from '@/components/TimerDisplay';
 import { TimerControls } from '@/components/TimerControls';
 
+/* Pixel-art link component */
+function PixelLink({ href, children, external }: { href: string; children: React.ReactNode; external?: boolean }) {
+  return (
+    <a
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      className="font-display text-[8px] tracking-wider px-3 py-2 border-2 border-foreground/60 transition-all hover:border-primary hover:text-primary active:translate-x-[2px] active:translate-y-[2px]"
+      style={{ boxShadow: '2px 2px 0 rgba(0,0,0,0.3)' }}
+    >
+      {children}
+    </a>
+  );
+}
+
 export default function Home() {
   const {
-    phase,
-    secondsLeft,
-    isRunning,
-    start,
-    pause,
-    reset,
-    totalProgress,
-    studyDuration,
-    breakDuration,
-    setDurations,
-    sessionsCompleted,
-    candyCount
+    phase, secondsLeft, isRunning,
+    start, pause, reset,
+    totalProgress, studyDuration, breakDuration,
+    setDurations, sessionsCompleted, candyCount
   } = useTimer();
 
   return (
-    <div className="min-h-[100dvh] w-full bg-background flex flex-col items-center py-8 md:py-12 px-4">
-
-      {/* Title */}
-      <div className="mb-6 text-center">
-        <h1 className="font-display text-lg md:text-2xl text-primary drop-shadow-sm tracking-widest" style={{ textShadow: '3px 3px 0 #14532d' }}>
+    <div
+      className="min-h-[100dvh] w-full flex flex-col items-center py-8 md:py-12 px-4"
+      style={{
+        background: 'hsl(var(--background))',
+        backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(0,0,0,0.04) 31px, rgba(0,0,0,0.04) 32px), repeating-linear-gradient(90deg, transparent, transparent 31px, rgba(0,0,0,0.04) 31px, rgba(0,0,0,0.04) 32px)',
+      }}
+    >
+      {/* ── Title ── */}
+      <div className="mb-6 text-center select-none">
+        <h1
+          className="font-display text-xl md:text-3xl text-primary tracking-widest"
+          style={{ textShadow: '4px 4px 0 #052e16, 2px 2px 0 #14532d' }}
+        >
           SHELL QUEST
         </h1>
       </div>
 
-      {/* Main Card — pixel art style: no rounded corners, chunky border */}
-      <div className="w-full max-w-3xl bg-card border-4 border-foreground shadow-[8px_8px_0_hsl(var(--foreground))] overflow-hidden flex flex-col">
-
+      {/* ── Main Card ── */}
+      <div
+        className="w-full max-w-3xl flex flex-col overflow-hidden border-4 border-foreground"
+        style={{ background: 'hsl(var(--card))', boxShadow: '10px 10px 0 hsl(var(--foreground))' }}
+      >
+        {/* Scene */}
         <TurtleScene phase={phase} progress={totalProgress} isRunning={isRunning} />
 
-        <div className="px-6 relative z-20 -mt-4">
+        {/* Timer display */}
+        <div className="px-6 pt-2">
           <TimerDisplay secondsLeft={secondsLeft} phase={phase} />
         </div>
 
-        <div className="p-8 pt-2 bg-card border-t-4 border-foreground">
+        {/* Divider */}
+        <div className="mx-6 border-t-4 border-dashed border-foreground/30" />
+
+        {/* Controls */}
+        <div className="p-8">
           <TimerControls
             phase={phase}
             isRunning={isRunning}
@@ -55,32 +78,31 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Copyright Footer */}
-      <footer className="mt-10 text-center border-t-4 border-dashed border-border/50 pt-6 pb-2 w-full max-w-3xl">
-        <p className="font-display text-[8px] text-muted-foreground tracking-widest mb-2">
-          © 2025 IBTIHAL NOUI
-        </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-1">
-          <a
-            href="mailto:ibtihalnoui06@gmail.com"
-            className="font-sans text-[11px] text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors"
-            data-testid="link-email"
-          >
-            ibtihalnoui06@gmail.com
-          </a>
-          <span className="hidden sm:inline text-muted-foreground/50 font-display text-[8px]">·</span>
-          <a
-            href="https://github.com/ibtihal0666"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-sans text-[11px] text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors"
-            data-testid="link-github"
-          >
-            github.com/ibtihal0666
-          </a>
+      {/* ── Footer ── */}
+      <footer className="mt-10 w-full max-w-3xl">
+        <div
+          className="border-4 border-foreground p-5 flex flex-col items-center gap-4"
+          style={{ background: 'hsl(var(--card))', boxShadow: '6px 6px 0 hsl(var(--foreground))' }}
+        >
+          {/* Copyright */}
+          <div className="font-display text-[8px] tracking-widest text-muted-foreground text-center">
+            © 2025 IBTIHAL NOUI
+          </div>
+
+          {/* Pixel divider */}
+          <div className="w-full border-t-4 border-dashed border-foreground/20" />
+
+          {/* Links row */}
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <PixelLink href="mailto:ibtihalnoui06@gmail.com" data-testid="link-email">
+              ✉ ibtihalnoui06@gmail.com
+            </PixelLink>
+            <PixelLink href="https://github.com/ibtihal0666" external data-testid="link-github">
+              ⬡ github.com/ibtihal0666
+            </PixelLink>
+          </div>
         </div>
       </footer>
-
     </div>
   );
 }

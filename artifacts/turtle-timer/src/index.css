@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -44,87 +44,99 @@
 }
 
 :root {
-  --background: 210 55% 88%;
-  --foreground: 220 35% 15%;
-  --primary: 142 52% 36%;
+  --background: 204 40% 86%;
+  --foreground: 220 40% 12%;
+  --primary: 142 56% 34%;
   --primary-foreground: 0 0% 100%;
-  --card: 45 50% 96%;
-  --card-foreground: 220 35% 15%;
-  --card-border: 210 35% 80%;
-  --muted: 210 28% 84%;
-  --muted-foreground: 220 18% 42%;
-  --accent: 35 88% 56%;
+  --card: 44 55% 95%;
+  --card-foreground: 220 40% 12%;
+  --card-border: 210 30% 80%;
+  --muted: 210 25% 82%;
+  --muted-foreground: 220 18% 40%;
+  --accent: 35 90% 52%;
   --accent-foreground: 0 0% 100%;
-  --border: 210 35% 76%;
-  --input: 210 35% 76%;
-  --ring: 142 52% 36%;
+  --border: 210 30% 72%;
+  --input: 210 30% 72%;
+  --ring: 142 56% 34%;
   --secondary: 35 72% 52%;
   --secondary-foreground: 0 0% 100%;
-  --destructive: 0 70% 52%;
+  --destructive: 0 72% 50%;
   --destructive-foreground: 0 0% 100%;
-  --popover: 45 50% 96%;
-  --popover-foreground: 220 35% 15%;
-  --popover-border: 210 35% 80%;
+  --popover: 44 55% 95%;
+  --popover-foreground: 220 40% 12%;
+  --popover-border: 210 30% 80%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-display: 'Press Start 2P', cursive;
+  --app-font-sans: 'Press Start 2P', monospace;
+  --app-font-display: 'Press Start 2P', monospace;
   --radius: 0rem;
 }
 
 @layer base {
   * {
     @apply border-border;
+    box-sizing: border-box;
   }
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Press Start 2P', monospace;
+    @apply antialiased bg-background text-foreground;
+  }
+  /* Remove all border-radius globally for pixel art */
+  *, *::before, *::after {
+    border-radius: 0 !important;
   }
 }
 
-/* Pixel Art Utilities */
-.pixelated {
+/* ── Pixel art image rendering ── */
+.pixelated,
+svg {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
-/* Pixel checkerboard pattern for ground accent */
-.pixel-ground {
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(0,0,0,0.04) 0px,
-      rgba(0,0,0,0.04) 8px,
-      transparent 8px,
-      transparent 16px
-    );
-}
-
-/* Walk bobbing animation */
+/* ── Walk bobbing ── */
 @keyframes walk {
   0%   { transform: translateY(0px); }
-  25%  { transform: translateY(-3px) rotate(-1.5deg); }
+  25%  { transform: translateY(-4px) rotate(-2deg); }
   50%  { transform: translateY(0px); }
-  75%  { transform: translateY(-3px) rotate(1.5deg); }
+  75%  { transform: translateY(-4px) rotate(2deg); }
   100% { transform: translateY(0px); }
 }
-
-/* Cloud drift */
-@keyframes cloud-drift {
-  0%   { transform: translateX(110vw); }
-  100% { transform: translateX(-30vw); }
-}
-
 .animate-walk {
-  animation: walk 0.45s infinite linear;
+  animation: walk 0.4s infinite linear;
 }
 
-.animate-cloud {
-  animation: cloud-drift 38s linear infinite;
+/* ── Cloud drift ── */
+@keyframes cloud-drift {
+  0%   { transform: translateX(120vw); }
+  100% { transform: translateX(-40vw); }
+}
+.animate-cloud        { animation: cloud-drift 36s linear infinite; }
+.animate-cloud-slow   { animation: cloud-drift 60s linear infinite; }
+.animate-cloud-fast   { animation: cloud-drift 20s linear infinite; }
+
+/* ── Pixel range input (invisible, used as interaction layer) ── */
+.pixel-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  outline: none;
+  pointer-events: all;
+  cursor: pointer;
+  height: 28px;
+}
+.pixel-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 28px;
+  background: transparent;
+}
+.pixel-range::-moz-range-thumb {
+  width: 20px;
+  height: 28px;
+  background: transparent;
+  border: none;
 }
 
-.animate-cloud-slow {
-  animation: cloud-drift 62s linear infinite;
-}
-
-.animate-cloud-fast {
-  animation: cloud-drift 22s linear infinite;
-}
+/* ── Remove shadcn radius overrides ── */
+.rounded-lg, .rounded-md, .rounded-sm, .rounded-xl, .rounded-2xl,
+.rounded-full, .rounded { border-radius: 0 !important; }
