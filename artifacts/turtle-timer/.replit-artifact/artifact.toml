@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Turtle Study Timer"
+version = "1.0.0"
+id = "artifacts/turtle-timer"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21924
+
+[services.development]
+run = "pnpm --filter @workspace/turtle-timer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/turtle-timer", "run", "build" ]
+publicDir = "artifacts/turtle-timer/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21924"
+BASE_PATH = "/"
