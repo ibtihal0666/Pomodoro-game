@@ -9,9 +9,9 @@ interface TurtleSceneProps {
 }
 
 export function TurtleScene({ phase, progress, isRunning }: TurtleSceneProps) {
-  const startX = 68;
-  const endX = 8;
-  const currentX = startX - (progress * (startX - endX));
+  const startX = 70;
+  const endX   = 6;
+  const currentX = startX - progress * (startX - endX);
 
   const isSleeping = phase === 'break' || phase === 'idle';
   const isWalking  = phase === 'study' && isRunning;
@@ -19,367 +19,343 @@ export function TurtleScene({ phase, progress, isRunning }: TurtleSceneProps) {
 
   const [legAlt, setLegAlt] = useState(false);
   useEffect(() => {
-    if (!isWalking) return;
-    const id = setInterval(() => setLegAlt(p => !p), 340);
+    if (!isWalking) { setLegAlt(false); return; }
+    const id = setInterval(() => setLegAlt(p => !p), 380);
     return () => clearInterval(id);
   }, [isWalking]);
 
   return (
     <div
-      className="relative w-full overflow-hidden border-b-4 border-foreground"
+      className="relative w-full overflow-hidden"
       style={{
-        height: 300,
-        background: 'linear-gradient(to bottom, #38bdf8 0%, #7dd3fc 44%, #bae6fd 58%, #4ade80 58%, #16a34a 70%, #15803d 70%, #14532d 100%)',
+        height: 'var(--scene-h, 220px)',
+        background: 'linear-gradient(180deg, #bfdbfe 0%, #dbeafe 52%, #bbf7d0 52%, #86efac 72%, #4ade80 72%, #22c55e 100%)',
       }}
     >
-      {/* Sky stars */}
-      {[[10,14],[90,26],[210,10],[350,20],[500,8],[630,28],[740,12],[900,22]].map(([x,y],i) => (
-        <div key={i} className="absolute w-1 h-1 bg-white" style={{ left: x, top: y, opacity: 0.65 }} />
-      ))}
-
       {/* Sun */}
-      <div className="absolute" style={{ top: 14, right: 48 }}>
-        <PixelSun />
+      <div className="absolute" style={{ top: 14, right: 40 }}>
+        <CuteSun />
       </div>
 
       {/* Clouds */}
-      <div className="absolute animate-cloud-slow" style={{ top: 24, left: '2%' }}>
-        <PixelCloud w={108} h={44} />
+      <div className="absolute animate-cloud-slow" style={{ top: 18, left: '0%' }}>
+        <CuteCloud scale={1} />
       </div>
-      <div className="absolute animate-cloud" style={{ top: 50, left: '40%' }}>
-        <PixelCloud w={76} h={32} />
-      </div>
-      <div className="absolute animate-cloud-fast" style={{ top: 10, left: '65%' }}>
-        <PixelCloud w={120} h={52} />
+      <div className="absolute animate-cloud" style={{ top: 36, left: '45%' }}>
+        <CuteCloud scale={0.75} />
       </div>
 
-      {/* Trees */}
-      <div className="absolute" style={{ bottom: 84, left: 16 }}><PixelTree /></div>
-      <div className="absolute" style={{ bottom: 84, left: '25%' }}><PixelTree small /></div>
-      <div className="absolute" style={{ bottom: 84, left: '53%' }}><PixelTree /></div>
-      <div className="absolute" style={{ bottom: 84, right: 14 }}><PixelTree small /></div>
+      {/* Ground bushes */}
+      <div className="absolute" style={{ bottom: 52, left: 24 }}><Bush /></div>
+      <div className="absolute" style={{ bottom: 52, left: '30%' }}><Bush small /></div>
+      <div className="absolute" style={{ bottom: 52, left: '58%' }}><Bush /></div>
+      <div className="absolute" style={{ bottom: 52, right: 18 }}><Bush small /></div>
 
       {/* Flowers */}
-      {([[64,'#f472b6'],[148,'#fbbf24'],[280,'#a78bfa'],[440,'#ec4899'],[600,'#fbbf24'],[760,'#e879f9']] as [number,string][]).map(([x,c],i) => (
-        <div key={i} className="absolute" style={{ bottom: 74, left: x }}><PixelFlower color={c} /></div>
+      {([[56,'#f9a8d4'],[160,'#fde68a'],[300,'#c4b5fd'],[470,'#fda4af'],[640,'#a5f3fc'],[800,'#fde68a']] as [number,string][]).map(([x,c],i) => (
+        <div key={i} className="absolute" style={{ bottom: 44, left: x }}><Flower color={c} /></div>
       ))}
 
-      {/* Ground checkerboard strip */}
-      <div className="absolute w-full flex overflow-hidden" style={{ bottom: 60, height: 18 }}>
-        {Array.from({ length: 80 }).map((_,i) => (
-          <div key={i} style={{ flex: 1, background: i%2===0 ? '#22c55e' : '#4ade80' }} />
+      {/* Ground strip (checker) */}
+      <div className="absolute w-full flex overflow-hidden" style={{ bottom: 34, height: 14 }}>
+        {Array.from({ length: 64 }).map((_,i) => (
+          <div key={i} style={{ flex: 1, background: i%2===0 ? '#4ade80' : '#86efac' }} />
+        ))}
+      </div>
+
+      {/* Path dots */}
+      <div className="absolute w-full flex justify-around items-center px-20" style={{ bottom: 24, height: 8 }}>
+        {Array.from({ length: 10 }).map((_,i) => (
+          <div key={i} className="w-2 h-2" style={{ background: '#d1fae5' }} />
         ))}
       </div>
 
       {/* Flags */}
-      <div className="absolute" style={{ bottom: 76, right: '8%' }}><Flag type="start" /></div>
-      <div className="absolute" style={{ bottom: 76, left: '6%' }}><Flag type="finish" /></div>
+      <div className="absolute" style={{ bottom: 46, right: '7%' }}><SimpleFlag type="start" /></div>
+      <div className="absolute" style={{ bottom: 46, left: '5%' }}><SimpleFlag type="finish" /></div>
 
       {/* Turtle */}
       <motion.div
         className="absolute"
-        style={{ bottom: 60 }}
+        style={{ bottom: 32 }}
         initial={{ left: `${startX}%` }}
         animate={{ left: `${currentX}%` }}
         transition={{ ease: 'linear', duration: 0.8 }}
       >
-        <div className={`relative ${isWalking ? 'animate-walk' : ''} ${isHappy ? 'animate-bounce' : ''}`}>
-          <TurtleSvg isSleeping={isSleeping} isHappy={isHappy} legAlt={legAlt} />
-
-          {/* Zzz */}
-          {isSleeping && !isHappy && (
-            <motion.div
-              className="absolute font-display select-none pointer-events-none"
-              style={{ top: -18, right: -8, fontSize: 9, color: '#0c4a6e', letterSpacing: 2 }}
-              initial={{ opacity: 0, y: 2 }}
-              animate={{ opacity: [0, 1, 1, 0], y: [-2, -18] }}
-              transition={{ repeat: Infinity, duration: 2, ease: 'easeOut' }}
-            >
-              Zz
-            </motion.div>
-          )}
-
-          {/* Confetti */}
-          {isHappy && (
-            <div className="absolute pointer-events-none" style={{ top: -48, left: -24, width: 140, height: 80 }}>
-              {([[8,6,'#ec4899',0.1],[28,0,'#fbbf24',0.3],[52,10,'#60a5fa',0.2],[68,0,'#4ade80',0.4],[88,8,'#f87171',0.15],[104,0,'#a78bfa',0.25],[16,28,'#fde047',0.35]] as [number,number,string,number][]).map(([l,t,c,d],i) => (
-                <div key={i} className="absolute w-3 h-3 animate-ping" style={{ left: l, top: t, background: c, animationDelay: `${d}s` }} />
-              ))}
-            </div>
-          )}
+        <div className={isWalking ? 'animate-walk' : isHappy ? 'animate-bounce' : ''}>
+          <CuteTurtle isSleeping={isSleeping} isHappy={isHappy} legAlt={legAlt} />
         </div>
+
+        {/* Zzz */}
+        {isSleeping && !isHappy && (
+          <motion.div
+            className="absolute font-display select-none pointer-events-none"
+            style={{ top: -16, right: -10, fontSize: 8, color: '#7dd3fc', letterSpacing: 1 }}
+            initial={{ opacity: 0, y: 0 }}
+            animate={{ opacity: [0, 1, 1, 0], y: [0, -16] }}
+            transition={{ repeat: Infinity, duration: 2.4, ease: 'easeOut' }}
+          >
+            Zz
+          </motion.div>
+        )}
+
+        {/* Confetti */}
+        {isHappy && (
+          <div className="absolute pointer-events-none" style={{ top: -40, left: -16, width: 120, height: 70 }}>
+            {([[8,4,'#fca5a5',0.1],[24,0,'#fde68a',0.3],[44,8,'#93c5fd',0.2],[60,0,'#86efac',0.4],[80,6,'#f9a8d4',0.15],[96,0,'#c4b5fd',0.25]] as [number,number,string,number][]).map(([l,t,c,d],i) => (
+              <div key={i} className="absolute w-2 h-2 animate-ping" style={{ left: l, top: t, background: c, animationDelay: `${d}s` }} />
+            ))}
+          </div>
+        )}
       </motion.div>
     </div>
   );
 }
 
-/* ─────────── Pixel Sun ─────────── */
-function PixelSun() {
+/* ── Cute simple sun ── */
+function CuteSun() {
   return (
-    <svg width="52" height="52" viewBox="0 0 52 52" style={{ imageRendering: 'pixelated' }}>
-      <rect x="22" y="0"  w="8" width="8"  height="8"  fill="#fbbf24" />
-      <rect x="22" y="44" width="8"  height="8"  fill="#fbbf24" />
-      <rect x="0"  y="22" width="8"  height="8"  fill="#fbbf24" />
-      <rect x="44" y="22" width="8"  height="8"  fill="#fbbf24" />
-      <rect x="6"  y="6"  width="8"  height="8"  fill="#fcd34d" />
-      <rect x="38" y="6"  width="8"  height="8"  fill="#fcd34d" />
-      <rect x="6"  y="38" width="8"  height="8"  fill="#fcd34d" />
-      <rect x="38" y="38" width="8"  height="8"  fill="#fcd34d" />
-      <rect x="10" y="10" width="32" height="32" fill="#fde047" />
-      <rect x="14" y="6"  width="24" height="40" fill="#fde047" />
-      <rect x="6"  y="14" width="40" height="24" fill="#fde047" />
-      <rect x="14" y="14" width="24" height="24" fill="#facc15" />
-      <rect x="16" y="16" width="8"  height="6"  fill="#fef9c3" />
+    <svg width="44" height="44" viewBox="0 0 44 44" style={{ imageRendering: 'pixelated' }}>
+      {/* Rays */}
+      <rect x="18" y="0"  width="8" height="8" fill="#fcd34d" />
+      <rect x="18" y="36" width="8" height="8" fill="#fcd34d" />
+      <rect x="0"  y="18" width="8" height="8" fill="#fcd34d" />
+      <rect x="36" y="18" width="8" height="8" fill="#fcd34d" />
+      <rect x="4"  y="4"  width="8" height="8" fill="#fde68a" />
+      <rect x="32" y="4"  width="8" height="8" fill="#fde68a" />
+      <rect x="4"  y="32" width="8" height="8" fill="#fde68a" />
+      <rect x="32" y="32" width="8" height="8" fill="#fde68a" />
+      {/* Body */}
+      <rect x="8"  y="8"  width="28" height="28" fill="#fef08a" />
+      <rect x="12" y="4"  width="20" height="36" fill="#fef08a" />
+      <rect x="4"  y="12" width="36" height="20" fill="#fef08a" />
+      <rect x="10" y="10" width="24" height="24" fill="#fde047" />
+      {/* Smile */}
+      <rect x="14" y="20" width="4"  height="2"  fill="#ca8a04" />
+      <rect x="26" y="20" width="4"  height="2"  fill="#ca8a04" />
+      <rect x="16" y="24" width="12" height="2"  fill="#ca8a04" />
+      {/* Shine */}
+      <rect x="14" y="12" width="6"  height="4"  fill="#fefce8" />
     </svg>
   );
 }
 
-/* ─────────── Pixel Cloud ─────────── */
-function PixelCloud({ w, h }: { w: number; h: number }) {
+/* ── Simple puffy cloud ── */
+function CuteCloud({ scale }: { scale: number }) {
+  const w = Math.round(96 * scale);
+  const h = Math.round(40 * scale);
   return (
-    <svg width={w} height={h} viewBox="0 0 64 28" style={{ imageRendering: 'pixelated' }}>
-      <rect x="8"  y="16" width="48" height="12" fill="white" />
-      <rect x="4"  y="12" width="56" height="16" fill="white" />
-      <rect x="12" y="8"  width="40" height="12" fill="white" />
-      <rect x="20" y="4"  width="24" height="8"  fill="white" />
-      <rect x="0"  y="16" width="8"  height="8"  fill="white" />
-      <rect x="56" y="16" width="8"  height="8"  fill="white" />
-      <rect x="8"  y="22" width="48" height="4"  fill="#dbeafe" />
-      <rect x="16" y="6"  width="8"  height="4"  fill="#eff6ff" />
+    <svg width={w} height={h} viewBox="0 0 96 40" style={{ imageRendering: 'pixelated' }}>
+      <rect x="16" y="24" width="64" height="16" fill="white" />
+      <rect x="8"  y="16" width="80" height="24" fill="white" />
+      <rect x="20" y="8"  width="56" height="20" fill="white" />
+      <rect x="32" y="0"  width="32" height="16" fill="white" />
+      <rect x="0"  y="24" width="16" height="8"  fill="white" />
+      <rect x="80" y="24" width="16" height="8"  fill="white" />
+      {/* Shadow */}
+      <rect x="16" y="32" width="64" height="4"  fill="#e0f2fe" />
+      {/* Highlight */}
+      <rect x="28" y="4"  width="12" height="4"  fill="#f0f9ff" />
     </svg>
   );
 }
 
-/* ─────────── Pixel Tree ─────────── */
-function PixelTree({ small }: { small?: boolean }) {
-  const sc = small ? 0.72 : 1;
+/* ── Rounded bush (simpler than tree) ── */
+function Bush({ small }: { small?: boolean }) {
+  const s = small ? 0.7 : 1;
+  const W = Math.round(36*s), H = Math.round(28*s);
   return (
-    <svg width={Math.round(44*sc)} height={Math.round(68*sc)} viewBox="0 0 44 68" style={{ imageRendering: 'pixelated' }}>
-      <rect x="18" y="50" width="8"  height="18" fill="#92400e" />
-      <rect x="16" y="46" width="12" height="8"  fill="#78350f" />
-      <rect x="4"  y="34" width="36" height="16" fill="#166534" />
-      <rect x="0"  y="38" width="44" height="8"  fill="#15803d" />
-      <rect x="8"  y="18" width="28" height="18" fill="#16a34a" />
-      <rect x="4"  y="22" width="36" height="8"  fill="#15803d" />
-      <rect x="14" y="6"  width="16" height="14" fill="#22c55e" />
-      <rect x="10" y="10" width="24" height="6"  fill="#16a34a" />
-      <rect x="18" y="0"  width="8"  height="8"  fill="#4ade80" />
-      <rect x="20" y="1"  width="3"  height="3"  fill="#86efac" />
+    <svg width={W} height={H} viewBox="0 0 36 28" style={{ imageRendering: 'pixelated' }}>
+      <rect x="12" y="20" width="12" height="8"  fill="#15803d" />
+      <rect x="4"  y="12" width="28" height="16" fill="#22c55e" />
+      <rect x="0"  y="16" width="36" height="8"  fill="#16a34a" />
+      <rect x="8"  y="4"  width="20" height="16" fill="#4ade80" />
+      <rect x="4"  y="8"  width="28" height="8"  fill="#22c55e" />
+      <rect x="14" y="0"  width="8"  height="8"  fill="#86efac" />
+      <rect x="16" y="2"  width="4"  height="4"  fill="#bbf7d0" />
     </svg>
   );
 }
 
-/* ─────────── Pixel Flower ─────────── */
-function PixelFlower({ color }: { color: string }) {
+/* ── Simple 5-petal flower ── */
+function Flower({ color }: { color: string }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" style={{ imageRendering: 'pixelated' }}>
-      <rect x="6" y="0" width="2" height="4" fill={color} />
-      <rect x="0" y="6" width="4" height="2" fill={color} />
-      <rect x="10" y="6" width="4" height="2" fill={color} />
-      <rect x="6" y="10" width="2" height="4" fill={color} />
-      <rect x="2" y="2" width="4" height="4" fill={color} />
-      <rect x="8" y="2" width="4" height="4" fill={color} />
-      <rect x="2" y="8" width="4" height="4" fill={color} />
-      <rect x="8" y="8" width="4" height="4" fill={color} />
-      <rect x="4" y="4" width="6" height="6" fill="#fef08a" />
-      <rect x="6" y="6" width="2" height="2" fill="white" />
+    <svg width="12" height="12" viewBox="0 0 12 12" style={{ imageRendering: 'pixelated' }}>
+      <rect x="5" y="0" width="2" height="4"  fill={color} />
+      <rect x="5" y="8" width="2" height="4"  fill={color} />
+      <rect x="0" y="5" width="4" height="2"  fill={color} />
+      <rect x="8" y="5" width="4" height="2"  fill={color} />
+      <rect x="2" y="2" width="3" height="3"  fill={color} />
+      <rect x="7" y="2" width="3" height="3"  fill={color} />
+      <rect x="2" y="7" width="3" height="3"  fill={color} />
+      <rect x="7" y="7" width="3" height="3"  fill={color} />
+      <rect x="4" y="4" width="4" height="4"  fill="#fef9c3" />
+      <rect x="5" y="5" width="2" height="2"  fill="white"   />
     </svg>
   );
 }
 
-/* ─────────── Flag ─────────── */
-function Flag({ type }: { type: 'start' | 'finish' }) {
+/* ── Simple flag ── */
+function SimpleFlag({ type }: { type: 'start' | 'finish' }) {
   return (
-    <svg width="28" height="72" viewBox="0 0 28 72" style={{ imageRendering: 'pixelated' }}>
-      <rect x="12" y="0" width="4" height="72" fill="#6b7280" />
-      <rect x="13" y="0" width="2" height="72" fill="#9ca3af" />
+    <svg width="20" height="52" viewBox="0 0 20 52" style={{ imageRendering: 'pixelated' }}>
+      {/* Pole */}
+      <rect x="8" y="0" width="4" height="52" fill="#9ca3af" />
+      <rect x="9" y="0" width="2" height="52" fill="#d1d5db" />
       {type === 'start' ? (
+        /* Black & white check */
         <>
-          <rect x="0"  y="0"  width="12" height="22" fill="white" />
-          <rect x="0"  y="0"  width="6"  height="8"  fill="#111827" />
-          <rect x="6"  y="8"  width="6"  height="8"  fill="#111827" />
-          <rect x="0"  y="16" width="6"  height="6"  fill="#111827" />
-          <rect x="0"  y="20" width="12" height="2"  fill="#374151" />
+          <rect x="0"  y="0" width="8"  height="18" fill="white" />
+          <rect x="0"  y="0" width="4"  height="6"  fill="#374151" />
+          <rect x="4"  y="6" width="4"  height="6"  fill="#374151" />
+          <rect x="0"  y="12" width="4" height="6"  fill="#374151" />
         </>
       ) : (
+        /* Yellow star flag */
         <>
-          <rect x="16" y="0"  width="12" height="22" fill="#fbbf24" />
-          <rect x="16" y="0"  width="12" height="2"  fill="#d97706" />
-          <rect x="16" y="20" width="12" height="2"  fill="#d97706" />
-          <rect x="20" y="4"  width="4"  height="2"  fill="white" />
-          <rect x="22" y="2"  width="2"  height="2"  fill="white" />
-          <rect x="18" y="6"  width="8"  height="2"  fill="white" />
-          <rect x="20" y="8"  width="4"  height="2"  fill="white" />
-          <rect x="18" y="10" width="2"  height="4"  fill="white" />
-          <rect x="24" y="10" width="2"  height="4"  fill="white" />
-          <rect x="20" y="10" width="4"  height="4"  fill="white" />
+          <rect x="12" y="0"  width="8"  height="18" fill="#fbbf24" />
+          <rect x="14" y="3"  width="4"  height="2"  fill="white"   />
+          <rect x="15" y="1"  width="2"  height="4"  fill="white"   />
+          <rect x="13" y="5"  width="6"  height="2"  fill="white"   />
+          <rect x="14" y="7"  width="4"  height="2"  fill="white"   />
+          <rect x="13" y="9"  width="2"  height="3"  fill="white"   />
+          <rect x="19" y="9"  width="2"  height="3"  fill="white"   />
+          <rect x="15" y="9"  width="4"  height="3"  fill="white"   />
         </>
       )}
     </svg>
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
-   TURTLE  –  Proper pixel-art turtle character
-   Canvas: 112 × 76 px  (each "pixel" = 4 SVG units)
-   Turtle faces LEFT.  Walking: legs alternate between two poses.
-   ───────────────────────────────────────────────────────────── */
-function TurtleSvg({
+/* ─────────────────────────────────────────────────────
+   CUTE TURTLE  — simple, clear, adorable
+   viewBox 0 0 60 48,  rendered width=120 height=96
+   Faces LEFT.  legAlt toggles walk cycle.
+───────────────────────────────────────────────────── */
+function CuteTurtle({
   isSleeping, isHappy, legAlt
 }: { isSleeping: boolean; isHappy: boolean; legAlt: boolean }) {
 
-  /* Color palette */
-  const skHL  = '#86efac'; // skin highlight
-  const sk    = '#4ade80'; // skin light
-  const skMid = '#22c55e'; // skin mid
-  const skDk  = '#16a34a'; // skin dark / shadow
-  const shHL  = '#bbf7d0'; // shell highlight (top glint)
-  const shLt  = '#22c55e'; // shell light ridge
-  const shMd  = '#16a34a'; // shell base color
-  const shDk  = '#15803d'; // shell dark face
-  const shPt  = '#14532d'; // shell pattern cells
-  const ol    = '#052e16'; // dark outline (very dark green)
-  const ey    = '#052e16'; // eye pupil
-  const eyHL  = '#ffffff'; // eye shine
+  const shellA = '#6ee7b7'; // shell light
+  const shellB = '#10b981'; // shell mid
+  const shellC = '#059669'; // shell edge / lines
+  const skinA  = '#a7f3d0'; // skin light
+  const skinB  = '#6ee7b7'; // skin mid
+  const skinC  = '#10b981'; // skin dark
+  const ol     = '#065f46'; // outline
+  const eyeC   = '#134e4a'; // eye
+  const eyeHL  = '#ffffff'; // shine
 
-  /* Walking leg offsets */
-  const fLegY = legAlt ? 68 : 72; // front legs
-  const bLegY = legAlt ? 72 : 68; // back legs
-  const fLegH = legAlt ? 16 : 12;
-  const bLegH = legAlt ? 12 : 16;
+  const fY = legAlt ? 40 : 43; // front leg y
+  const bY = legAlt ? 43 : 40; // back leg y
 
   return (
     <svg
-      width="112" height="80"
-      viewBox="0 0 112 80"
+      width="120" height="96"
+      viewBox="0 0 60 48"
       style={{ imageRendering: 'pixelated' }}
     >
-      {/* ── TAIL (right side) ── */}
-      <rect x="94"  y="38" width="14" height="8"  fill={skDk} />
-      <rect x="98"  y="30" width="10" height="12" fill={skMid} />
-      <rect x="102" y="24" width="8"  height="10" fill={sk}   />
-      <rect x="104" y="22" width="6"  height="4"  fill={skHL} />
+      {/* ── TAIL ── */}
+      <rect x="48" y="19" width="8"  height="6"  fill={skinC} />
+      <rect x="50" y="15" width="7"  height="7"  fill={skinB} />
+      <rect x="53" y="12" width="5"  height="5"  fill={skinA} />
 
-      {/* ── SHELL ──
-          Staircase dome: widest at middle, narrowing top & bottom.
-          Drawn light→dark so highlights show above fill.        */}
-      {/* Bottom base strip */}
-      <rect x="24"  y="56" width="76" height="8"  fill={shDk} />
-      {/* Lower mid */}
-      <rect x="20"  y="48" width="80" height="12" fill={shMd} />
-      {/* Main wide body */}
-      <rect x="18"  y="24" width="82" height="28" fill={shMd} />
-      {/* Upper mid */}
-      <rect x="20"  y="16" width="78" height="12" fill={shDk} />
-      {/* Upper narrow */}
-      <rect x="24"  y="10" width="70" height="10" fill={shDk} />
-      {/* Top peak */}
-      <rect x="32"  y="6"  width="54" height="8"  fill={shDk} />
-      <rect x="40"  y="2"  width="36" height="6"  fill={shDk} />
+      {/* ── SHELL outer border ── */}
+      <rect x="14" y="3"  width="36" height="2"  fill={ol} />
+      <rect x="11" y="5"  width="38" height="2"  fill={ol} />
+      <rect x="9"  y="7"  width="40" height="24" fill={ol} />
+      <rect x="11" y="31" width="38" height="2"  fill={ol} />
+      <rect x="14" y="33" width="36" height="2"  fill={ol} />
 
-      {/* Staircase left edge (dark shadow) */}
-      <rect x="18"  y="24" width="4"  height="40" fill={shPt} />
-      <rect x="20"  y="16" width="4"  height="8"  fill={shPt} />
-      <rect x="24"  y="10" width="4"  height="6"  fill={shPt} />
-      <rect x="32"  y="6"  width="4"  height="4"  fill={shPt} />
+      {/* ── SHELL fill ── */}
+      <rect x="16" y="4"  width="28" height="2"  fill={shellB} />
+      <rect x="13" y="6"  width="34" height="2"  fill={shellB} />
+      <rect x="11" y="8"  width="36" height="22" fill={shellA} />
+      <rect x="13" y="30" width="34" height="2"  fill={shellB} />
+      <rect x="16" y="32" width="28" height="2"  fill={shellB} />
 
-      {/* Staircase right edge */}
-      <rect x="96"  y="24" width="4"  height="40" fill={shPt} />
-      <rect x="94"  y="16" width="4"  height="8"  fill={shPt} />
-      <rect x="90"  y="10" width="4"  height="6"  fill={shPt} />
-      <rect x="82"  y="6"  width="4"  height="4"  fill={shPt} />
+      {/* ── SHELL PATTERN — simple window pane ── */}
+      {/* Vertical center divider */}
+      <rect x="28" y="6"  width="2"  height="26" fill={shellC} />
+      {/* Horizontal dividers */}
+      <rect x="11" y="14" width="36" height="2"  fill={shellC} />
+      <rect x="11" y="22" width="36" height="2"  fill={shellC} />
+      {/* Left edge dark */}
+      <rect x="11" y="8"  width="2"  height="22" fill={shellC} />
+      <rect x="45" y="8"  width="2"  height="22" fill={shellC} />
 
-      {/* Shell hex-pattern cells (3 rows × 5 columns) */}
-      {/* Row A y=16 */}
-      {[28,42,56,70,84].map(x => <rect key={x} x={x} y="16" width="10" height="10" fill={shPt} />)}
-      {/* Row B y=28 (offset) */}
-      {[34,48,62,76,90].map(x => <rect key={x} x={x} y="28" width="10" height="10" fill={shPt} />)}
-      {/* Row C y=40 */}
-      {[28,42,56,70,84].map(x => <rect key={x} x={x} y="40" width="10" height="10" fill={shPt} />)}
+      {/* ── SHELL HIGHLIGHT ── */}
+      <rect x="15" y="6"  width="8"  height="4"  fill="#d1fae5" />
+      <rect x="13" y="10" width="6"  height="4"  fill="#d1fae5" />
 
-      {/* Inter-row light ridges */}
-      <rect x="20" y="26" width="78" height="2"  fill={shLt} />
-      <rect x="20" y="38" width="78" height="2"  fill={shLt} />
-      <rect x="20" y="50" width="78" height="2"  fill={shLt} />
-
-      {/* Shell highlight – top-left glint */}
-      <rect x="34" y="8"  width="20" height="6"  fill={shHL} />
-      <rect x="26" y="14" width="16" height="4"  fill={shHL} />
-      <rect x="22" y="18" width="10" height="4"  fill={shHL} />
-
-      {/* ── BELLY (underside) ── */}
-      <rect x="22"  y="62" width="74" height="8"  fill={sk}   />
-      <rect x="22"  y="64" width="74" height="2"  fill={skHL} />
+      {/* ── BELLY ── */}
+      <rect x="11" y="32" width="36" height="6"  fill={skinA}  />
+      <rect x="13" y="33" width="32" height="2"  fill="#d1fae5" />
 
       {/* ── NECK ── */}
-      <rect x="14"  y="38" width="10" height="22" fill={skDk} />
-      <rect x="16"  y="34" width="8"  height="10" fill={skMid}/>
-      <rect x="18"  y="40" width="6"  height="18" fill={skMid}/>
+      <rect x="7"  y="19" width="6"  height="14" fill={skinC}  />
+      <rect x="8"  y="18" width="5"  height="14" fill={skinB}  />
 
-      {/* ── HEAD ──
-          Block head with a forward snout, facing left.           */}
-      {/* Main head block */}
-      <rect x="2"   y="28" width="20" height="26" fill={skMid}/>
-      {/* Head top rounding */}
-      <rect x="6"   y="24" width="16" height="6"  fill={skMid}/>
-      <rect x="2"   y="26" width="4"  height="4"  fill={skMid}/>
-      {/* Snout forward (lighter) */}
-      <rect x="0"   y="34" width="6"  height="14" fill={sk}   />
+      {/* ── HEAD ── */}
+      {/* Outline */}
+      <rect x="0"  y="14" width="12" height="16" fill={ol}    />
+      <rect x="2"  y="12" width="10" height="4"  fill={ol}    />
+      <rect x="0"  y="18" width="2"  height="10" fill={ol}    />
+      {/* Fill */}
+      <rect x="1"  y="15" width="10" height="13" fill={skinB} />
+      <rect x="3"  y="13" width="8"  height="4"  fill={skinB} />
+      <rect x="1"  y="19" width="3"  height="7"  fill={skinA} />
+      {/* Snout highlight */}
+      <rect x="0"  y="20" width="3"  height="6"  fill={skinA} />
       {/* Head top highlight */}
-      <rect x="8"   y="25" width="10" height="4"  fill={sk}   />
-      {/* Chin */}
-      <rect x="4"   y="50" width="18" height="4"  fill={skDk} />
+      <rect x="4"  y="13" width="6"  height="3"  fill={skinA} />
 
       {/* ── EYE ── */}
       {isSleeping ? (
-        /* Sleeping – closed horizontal lines */
+        /* Closed — two horizontal lines */
         <>
-          <rect x="6"  y="33" width="12" height="3" fill={ol}  />
-          <rect x="5"  y="36" width="14" height="2" fill={ol}  />
+          <rect x="4"  y="17" width="7"  height="2"  fill={ol}    />
+          <rect x="3"  y="19" width="9"  height="1"  fill={ol}    />
         </>
       ) : isHappy ? (
-        /* Happy – arc up, sparkle */
+        /* Happy arc + smile */
         <>
-          <rect x="6"  y="36" width="12" height="4" fill={ol}  />
-          <rect x="4"  y="31" width="4"  height="6" fill={ol}  />
-          <rect x="18" y="31" width="4"  height="6" fill={ol}  />
-          <rect x="7"  y="38" width="2"  height="2" fill={eyHL}/>
-          {/* smile */}
-          <rect x="2"  y="48" width="2"  height="2" fill={ol}  />
-          <rect x="4"  y="50" width="12" height="2" fill={ol}  />
-          <rect x="16" y="48" width="2"  height="2" fill={ol}  />
+          <rect x="4"  y="19" width="6"  height="3"  fill={ol}    />
+          <rect x="3"  y="16" width="3"  height="4"  fill={ol}    />
+          <rect x="9"  y="16" width="3"  height="4"  fill={ol}    />
+          <rect x="5"  y="21" width="2"  height="1"  fill={eyeHL} />
+          {/* Smile */}
+          <rect x="1"  y="26" width="2"  height="2"  fill={ol}    />
+          <rect x="3"  y="28" width="6"  height="2"  fill={ol}    />
+          <rect x="9"  y="26" width="2"  height="2"  fill={ol}    />
         </>
       ) : (
-        /* Normal big square eye with shine */
+        /* Normal round eye with shine */
         <>
-          <rect x="6"  y="28" width="12" height="12" fill={ol}  />
-          <rect x="8"  y="30" width="8"  height="8"  fill={ey}  />
-          <rect x="8"  y="30" width="4"  height="4"  fill="#1a5c3a"/>
-          <rect x="8"  y="30" width="3"  height="3"  fill={eyHL} />
+          <rect x="4"  y="16" width="6"  height="6"  fill={ol}    />
+          <rect x="5"  y="17" width="4"  height="4"  fill={eyeC}  />
+          <rect x="5"  y="17" width="2"  height="2"  fill={eyeHL} />
         </>
       )}
 
       {/* Nostril */}
-      <rect x="1"  y="44"  width="2"  height="2"  fill={skDk} />
+      <rect x="1" y="24" width="1"  height="1"  fill={skinC} />
 
-      {/* ── LEGS ──
-          Two visible legs below shell.  Alternate Y pos for walk. */}
-      {/* Front legs (near head) */}
-      <rect x="22"  y={fLegY}       width="14"  height={fLegH}     fill={ol}   />
-      <rect x="24"  y={fLegY+2}     width="10"  height={fLegH-4}   fill={skDk} />
-      <rect x="26"  y={fLegY+4}     width="8"   height={fLegH-8}   fill={skMid}/>
-      {/* Front foot */}
-      <rect x="20"  y={fLegY+fLegH-4} width="18" height="4"        fill={skDk} />
+      {/* ── LEGS ── */}
+      {/* Front legs */}
+      <rect x="12" y={fY}   width="6"  height={48-fY}  fill={ol}    />
+      <rect x="13" y={fY+1} width="4"  height={46-fY}  fill={skinC} />
+      <rect x="14" y={fY+2} width="4"  height={44-fY}  fill={skinB} />
+      <rect x="11" y={46}   width="8"  height="2"      fill={skinC} />
 
-      {/* Back legs (near tail) */}
-      <rect x="74"  y={bLegY}       width="14"  height={bLegH}     fill={ol}   />
-      <rect x="76"  y={bLegY+2}     width="10"  height={bLegH-4}   fill={skDk} />
-      <rect x="78"  y={bLegY+4}     width="8"   height={bLegH-8}   fill={skMid}/>
-      {/* Back foot */}
-      <rect x="72"  y={bLegY+bLegH-4} width="18" height="4"        fill={skDk} />
+      {/* Back legs */}
+      <rect x="42" y={bY}   width="6"  height={48-bY}  fill={ol}    />
+      <rect x="43" y={bY+1} width="4"  height={46-bY}  fill={skinC} />
+      <rect x="44" y={bY+2} width="4"  height={44-bY}  fill={skinB} />
+      <rect x="41" y={46}   width="8"  height="2"      fill={skinC} />
 
-      {/* Inner belly between legs */}
-      <rect x="36"  y="70" width="38" height="6" fill={skHL} />
+      {/* Belly between legs */}
+      <rect x="18" y="38" width="24" height="6"  fill="#d1fae5" />
     </svg>
   );
 }

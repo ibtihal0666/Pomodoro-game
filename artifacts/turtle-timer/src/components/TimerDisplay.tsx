@@ -6,7 +6,7 @@ interface TimerDisplayProps {
   phase: Phase;
 }
 
-const MOTIVATIONAL_MESSAGES = [
+const MESSAGES = [
   'YOU ARE A CHAMPION!',
   'WELL DONE!',
   'GREAT JOB!',
@@ -14,80 +14,85 @@ const MOTIVATIONAL_MESSAGES = [
   'AMAZING WORK!',
   'YOU ROCK!',
   'KEEP GOING!',
-  'UNSTOPPABLE!',
 ];
 
-const PHASE_CONFIG: Record<Phase, { label: string; bg: string; border: string; text: string; shadow: string }> = {
-  idle:     { label: '-- READY --',      bg: '#e2e8f0', border: '#64748b', text: '#1e293b', shadow: '#334155' },
-  study:    { label: '>> STUDY TIME <<', bg: '#15803d', border: '#052e16', text: '#f0fdf4', shadow: '#052e16' },
-  break:    { label: '~~ BREAK TIME ~~', bg: '#d97706', border: '#78350f', text: '#fefce8', shadow: '#78350f' },
-  complete: { label: '** COMPLETE! **',  bg: '#ca8a04', border: '#78350f', text: '#fefce8', shadow: '#78350f' },
+const PHASE_CONFIG: Record<Phase, { label: string; bg: string; color: string }> = {
+  idle:     { label: '-- READY --',       bg: '#d1fae5', color: '#065f46' },
+  study:    { label: '▶ STUDY TIME',      bg: '#6ee7b7', color: '#064e3b' },
+  break:    { label: '☕ BREAK TIME',     bg: '#fde68a', color: '#78350f' },
+  complete: { label: '★ COMPLETE!',       bg: '#fca5a5', color: '#7f1d1d' },
 };
 
 export function TimerDisplay({ secondsLeft, phase }: TimerDisplayProps) {
-  const minutes = Math.floor(secondsLeft / 60);
-  const seconds = secondsLeft % 60;
-  const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  const mm = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
+  const ss = (secondsLeft % 60).toString().padStart(2, '0');
 
   const cfg = PHASE_CONFIG[phase];
-
-  const motivationalMessage = useMemo(
-    () => MOTIVATIONAL_MESSAGES[Math.floor(Math.random() * MOTIVATIONAL_MESSAGES.length)],
+  const msg = useMemo(
+    () => MESSAGES[Math.floor(Math.random() * MESSAGES.length)],
     [phase]
   );
 
   return (
-    <div className="flex flex-col items-center justify-center py-8 gap-5">
-      {/* Phase banner — pixel game HUD style */}
+    <div className="flex flex-col items-center gap-3 py-4 px-4">
+      {/* Phase pill */}
       <div
-        className="px-6 py-2 font-display text-[9px] tracking-widest border-4"
-        style={{
-          background: cfg.bg,
-          borderColor: cfg.border,
-          color: cfg.text,
-          boxShadow: `4px 4px 0 ${cfg.shadow}`,
-        }}
+        className="px-5 py-1 font-display text-[8px] md:text-[9px] tracking-widest border-2 border-current"
+        style={{ background: cfg.bg, color: cfg.color, boxShadow: '2px 2px 0 rgba(0,0,0,0.12)' }}
         data-testid="status-phase"
       >
         {cfg.label}
       </div>
 
-      {/* Timer screen — Game Boy LCD panel look */}
+      {/* Timer screen — soft LCD */}
       <div
-        className="relative border-4 border-foreground"
-        style={{ boxShadow: '6px 6px 0 hsl(var(--foreground))' }}
+        className="border-4"
+        style={{
+          background: '#064e3b',
+          borderColor: '#022c22',
+          padding: 6,
+          boxShadow: '0 4px 0 #011a14, 4px 0 0 #011a14, 4px 4px 0 #011a14',
+        }}
       >
-        {/* Screen border outer frame */}
-        <div className="border-8 border-foreground/10 bg-[#c8d8a8]">
-          {/* Inner dark bezel */}
-          <div className="border-4 border-[#4a5a2a]/60 bg-[#8bac0f]">
-            {/* LCD screen area */}
-            <div className="px-10 py-6 bg-[#9bbc0f]">
-              <span
-                className="font-display text-[42px] tracking-[0.15em] tabular-nums"
-                style={{ color: '#0f380f', textShadow: '2px 2px 0 #306230' }}
-                data-testid="text-timer"
-              >
-                {timeString}
-              </span>
-            </div>
+        {/* Bezel */}
+        <div style={{ background: '#065f46', padding: 4, border: '3px solid #022c22' }}>
+          {/* Screen */}
+          <div
+            style={{
+              background: '#d1fae5',
+              padding: '10px 24px',
+              border: '2px solid #6ee7b7',
+              minWidth: 'min(260px, 68vw)',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <span
+              className="font-display tabular-nums"
+              style={{
+                fontSize: 'clamp(32px, 10vw, 52px)',
+                color: '#064e3b',
+                letterSpacing: '0.12em',
+                lineHeight: 1,
+                textShadow: '1px 1px 0 #6ee7b7',
+              }}
+              data-testid="text-timer"
+            >
+              {mm}:{ss}
+            </span>
           </div>
         </div>
-
-        {/* Corner screws */}
-        {['top-1 left-1','top-1 right-1','bottom-1 left-1','bottom-1 right-1'].map((pos, i) => (
-          <div key={i} className={`absolute ${pos} w-3 h-3 bg-foreground/20 border-2 border-foreground/30`} />
-        ))}
       </div>
 
-      {/* Motivational message on complete */}
+      {/* Complete message */}
       {phase === 'complete' && (
         <div
-          className="mt-2 px-8 py-3 font-display text-[10px] tracking-widest border-4 border-yellow-800 text-yellow-900 animate-bounce"
-          style={{ background: '#fde047', boxShadow: '4px 4px 0 #78350f' }}
+          className="font-display text-[9px] md:text-[10px] tracking-widest border-4 border-rose-300 text-rose-700 px-6 py-3 animate-bounce text-center"
+          style={{ background: '#fff1f2', boxShadow: '3px 3px 0 #fca5a5' }}
           data-testid="text-motivational"
         >
-          ★ {motivationalMessage} ★
+          ★ {msg} ★
         </div>
       )}
     </div>

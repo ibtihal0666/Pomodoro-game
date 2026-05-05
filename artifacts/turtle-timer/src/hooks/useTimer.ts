@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { playChime } from '@/lib/audio';
+import { playChime, playTick } from '@/lib/audio';
 
 export type Phase = 'idle' | 'study' | 'break' | 'complete';
 
@@ -32,7 +32,7 @@ export function useTimer() {
       try {
         const parsed = JSON.parse(saved);
         return { ...DEFAULT_STATE, ...parsed, isRunning: false };
-      } catch (e) {}
+      } catch (_) {}
     }
     return DEFAULT_STATE;
   });
@@ -43,32 +43,20 @@ export function useTimer() {
     localStorage.setItem('shell-quest-state', JSON.stringify(state));
   }, [state]);
 
-  const setDurations = (studyMinutes: number, breakMinutes: number) => {
+  const setDurations = useCallback((studyMinutes: number, breakMinutes: number) => {
     setState(prev => {
       if (prev.phase === 'idle') {
-        return {
-          ...prev,
-          studyDuration: studyMinutes,
-          breakDuration: breakMinutes,
-          secondsLeft: studyMinutes * 60,
-          totalSeconds: studyMinutes * 60
-        };
+        return { ...prev, studyDuration: studyMinutes, breakDuration: breakMinutes, secondsLeft: studyMinutes * 60, totalSeconds: studyMinutes * 60 };
       }
       return { ...prev, studyDuration: studyMinutes, breakDuration: breakMinutes };
     });
-  };
+  }, []);
 
   const start = useCallback(() => {
     lastTickRef.current = Date.now();
     setState(prev => {
       if (prev.phase === 'idle' || prev.phase === 'complete') {
-        return {
-          ...prev,
-          isRunning: true,
-          phase: 'study',
-          secondsLeft: prev.studyDuration * 60,
-          totalSeconds: prev.studyDuration * 60
-        };
+        return { ...prev, isRunning: true, phase: 'study', secondsLeft: prev.studyDuration * 60, totalSeconds: prev.studyDuration * 60 };
       }
       return { ...prev, isRunning: true };
     });
@@ -79,13 +67,7 @@ export function useTimer() {
   }, []);
 
   const reset = useCallback(() => {
-    setState(prev => ({
-      ...prev,
-      phase: 'idle',
-      isRunning: false,
-      secondsLeft: prev.studyDuration * 60,
-      totalSeconds: prev.studyDuration * 60
-    }));
+    setState(prev => ({ ...prev, phase: 'idle', isRunning: false, secondsLeft: prev.studyDuration * 60, totalSeconds: prev.studyDuration * 60 }));
   }, []);
 
   useEffect(() => {
@@ -103,92 +85,55 @@ export function useTimer() {
 
           if (nextSeconds <= 0) {
             playChime();
-
             if (prev.phase === 'study') {
-              return {
-                ...prev,
-                phase: 'break',
-                secondsLeft: prev.breakDuration * 60,
-                totalSeconds: prev.breakDuration * 60,
-                candyCount: prev.candyCount + 1
-              };
+              return { ...prev, phase: 'break', secondsLeft: prev.breakDuration * 60, totalSeconds: prev.breakDuration * 60, candyCount: prev.candyCount + 1 };
             } else if (prev.phase === 'break') {
-              return {
-                ...prev,
-                phase: 'complete',
-                isRunning: false,
-                secondsLeft: 0,
-                totalSeconds: 1,
-                sessionsCompleted: prev.sessionsCompleted + 1
-              };
+              return { ...prev, phase: 'complete', isRunning: false, secondsLeft: 0, totalSeconds: 1, sessionsCompleted: prev.sessionsCompleted + 1 };
             }
           }
+
+          // Tick every second during study phase
+          if (prev.phase === 'study' && delta >= 1) playTick();
 
           return { ...prev, secondsLeft: Math.max(0, nextSeconds) };
         });
       }
-    }, 100);
+    }, 200);
 
     return () => clearInterval(interval);
   }, [state.isRunning]);
 
+  // Tab visibility correction
   useEffect(() => {
-    const handleVisibilityChange = () => {
+    const handleVisibility = () => {
       if (document.visibilityState === 'visible' && state.isRunning) {
-        const now = Date.now();
-        const delta = Math.floor((now - lastTickRef.current) / 1000);
+        const delta = Math.floor((Date.now() - lastTickRef.current) / 1000);
         if (delta > 1) {
-          lastTickRef.current = now;
+          lastTickRef.current = Date.now();
           setState(prev => {
             const nextSeconds = prev.secondsLeft - delta;
             if (nextSeconds <= 0) {
               playChime();
-              if (prev.phase === 'study') {
-                return {
-                  ...prev,
-                  phase: 'break',
-                  secondsLeft: prev.breakDuration * 60,
-                  totalSeconds: prev.breakDuration * 60,
-                  candyCount: prev.candyCount + 1
-                };
-              } else if (prev.phase === 'break') {
-                return {
-                  ...prev,
-                  phase: 'complete',
-                  isRunning: false,
-                  secondsLeft: 0,
-                  totalSeconds: 1,
-                  sessionsCompleted: prev.sessionsCompleted + 1
-                };
-              }
+              if (prev.phase === 'study') return { ...prev, phase: 'break', secondsLeft: prev.breakDuration * 60, totalSeconds: prev.breakDuration * 60, candyCount: prev.candyCount + 1 };
+              if (prev.phase === 'break') return { ...prev, phase: 'complete', isRunning: false, secondsLeft: 0, totalSeconds: 1, sessionsCompleted: prev.sessionsCompleted + 1 };
             }
             return { ...prev, secondsLeft: Math.max(0, nextSeconds) };
           });
         }
       }
     };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [state.isRunning]);
 
   let totalProgress = 0;
   if (state.phase === 'study') {
-    const phaseProgress = 1 - (state.secondsLeft / Math.max(1, state.totalSeconds));
-    totalProgress = phaseProgress * 0.7;
+    totalProgress = (1 - state.secondsLeft / Math.max(1, state.totalSeconds)) * 0.7;
   } else if (state.phase === 'break') {
-    const phaseProgress = 1 - (state.secondsLeft / Math.max(1, state.totalSeconds));
-    totalProgress = 0.7 + (phaseProgress * 0.3);
+    totalProgress = 0.7 + (1 - state.secondsLeft / Math.max(1, state.totalSeconds)) * 0.3;
   } else if (state.phase === 'complete') {
     totalProgress = 1;
   }
 
-  return {
-    ...state,
-    totalProgress,
-    start,
-    pause,
-    reset,
-    setDurations
-  };
+  return { ...state, totalProgress, start, pause, reset, setDurations };
 }
